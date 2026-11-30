@@ -1,0 +1,111 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Result | PIS</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f4f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background: white;
+            width: 400px;
+            padding: 35px;
+            border-radius: 14px;
+            text-align: center;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+        }
+
+        h2 {
+            color: #222;
+        }
+
+        #status {
+            font-size: 18px;
+            margin: 20px 0;
+        }
+
+        #details {
+            color: #555;
+            line-height: 1.7;
+        }
+
+        a {
+            display: inline-block;
+            margin-top: 20px;
+            color: #635bff;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Payment Result</h2>
+
+    <div id="status">Checking payment status...</div>
+
+    <div id="details"></div>
+
+    <a href="/payment.html">Return to payment page</a>
+
+</div>
+
+<script>
+    async function checkPaymentStatus() {
+
+        const statusElement = document.getElementById("status");
+        const detailsElement = document.getElementById("details");
+
+        const params = new URLSearchParams(window.location.search);
+        const transactionId = params.get("transactionId");
+
+        if (!transactionId) {
+            statusElement.textContent = "Transaction ID missing";
+            return;
+        }
+
+        try {
+
+            const response = await fetch(
+                `/api/v1/payments/${encodeURIComponent(transactionId)}`
+            );
+
+            if (!response.ok) {
+                throw new Error("Unable to retrieve payment details");
+            }
+
+            const payment = await response.json();
+
+            statusElement.textContent =
+                "Payment status: " + payment.status;
+
+            detailsElement.innerHTML = `
+                <p>Transaction ID: ${payment.transactionId}</p>
+                <p>Amount: ${payment.amount} ${payment.currency}</p>
+                <p>Customer: ${payment.customerId}</p>
+            `;
+
+        } catch (error) {
+
+            statusElement.textContent = error.message;
+        }
+    }
+
+    checkPaymentStatus();
+</script>
+
+</body>
+</html>

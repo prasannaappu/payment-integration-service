@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: pis-postgres
+    environment:
+      POSTGRES_DB: pis_db
+      POSTGRES_USER: pis_user
+      POSTGRES_PASSWORD: pis_local_password
+    ports:
+      - "5433:5432"
+    volumes:
+      - pis_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pis_user -d pis_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pis_data:
